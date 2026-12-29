@@ -50,7 +50,7 @@ h3{font-size:19px;line-height:1.3}
 .lab{font-size:14px;font-weight:600}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0;text-align:inherit}
-:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}html.ptr button:focus-visible{outline:none}
 .ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 /* ===== 3. PROTOTYPE CONTROLS (not part of the site) ===== */
@@ -736,6 +736,7 @@ const pRow=p=>{const k=S.gallery.filter(g=>g.with===p.id).length;return `<li><bu
 const findList=()=>{const q=S.q.trim(),L=findP(q),k=known();
  if(q)return L.length?`<ul>${L.map(pRow).join('')}</ul>`:`<div class="fno"><p><b>No one with this name</b></p><p class="sub">Check the spelling, or invite your friend by email.</p><button class="btn" data-byemail>Invite by email</button></div>`;
  return k.length?`<p class="small">People you made something with</p><ul>${k.map(pRow).join('')}</ul>`:'<p class="sub fno">Type a name or a username, for example Mari.</p>'};
+const SLUG={perspectives:'characters',experience:'tasks'},slug=p=>SLUG[p]||p,unslug=h=>Object.keys(SLUG).find(k=>SLUG[k]===h)||h;
 const PAGES={home:'Home',perspectives:'Characters',experience:'Tasks',gallery:'Gallery',explore:'Explore'};
 /* icon library, 24px grid */
 const ICON={
@@ -1215,7 +1216,7 @@ function render(){
  initSketch();canDrag();
  if(S.modal&&!($('#modal').contains($(sel||'#none'))))(S.modal==='find'?$('#fq'):$('#modal button')).focus();else if(sel)try{$(sel)?.focus({preventScroll:true})}catch{}
  window.claude?.hot?.snapshot?.(()=>JSON.parse(JSON.stringify(S,(k,v)=>k==='img'||k==='sketch'||k==='audio'?null:v)))}
-function go(p){recStop(false);S.pop=null;if(!['signup','login','recover','experience'].includes(p)){S.pend=null;S.after=null}S.page=p;S.modal=null;render();if(location.hash.slice(1)!==S.page)location.hash=S.page;scrollTo(0,0)}
+function go(p){recStop(false);S.pop=null;if(!['signup','login','recover','experience'].includes(p)){S.pend=null;S.after=null}S.page=p;S.modal=null;render();if(location.hash.slice(1)!==slug(S.page))location.hash=slug(S.page);scrollTo(0,0)}
 function refresh(){document.querySelectorAll('[data-save],[data-draft]').forEach(b=>b.disabled=!hasWork())}
 function initSketch(){const c=$('#sk');if(!c)return;const w=work(),x=c.getContext('2d');let on=false;
  x.fillStyle='#FFF5F8';x.fillRect(0,0,900,560);x.lineWidth=5;x.lineCap=x.lineJoin='round';x.strokeStyle='#0A0A0A';
@@ -1284,7 +1285,7 @@ const ACT={
  saveacct(){toast('Saved')}, addlink(){S.links.push('');render();$('#lk'+(S.links.length-1)).focus()},
  store:v=>toast('The app is not in the '+(v==='App Store'?v:'Google Play store')+' yet'),
  logout(){S.loggedIn=false;clearUser();go('home')}};
-const CTL={pal:v=>{S.pal=v},ico:v=>{S.ico=+v;S.modal=null;S.ready=false;S.reward=null;S.page='experience';location.hash='experience'},user:v=>{const on=v==='in';if(on===S.loggedIn)return;S.loggedIn=on;clearUser();if(on)sampleUser()},device:v=>{S.device=v},notes:v=>{S.notes=v==='on'}};
+const CTL={pal:v=>{S.pal=v},ico:v=>{S.ico=+v;S.modal=null;S.ready=false;S.reward=null;S.page='experience';location.hash='tasks'},user:v=>{const on=v==='in';if(on===S.loggedIn)return;S.loggedIn=on;clearUser();if(on)sampleUser()},device:v=>{S.device=v},notes:v=>{S.notes=v==='on'}};
 
 document.addEventListener('click',e=>{if(/meet|find/.test(S.modal)&&e.target.classList.contains('modal'))return ACT.close();const b=e.target.closest('button');if(!b&&e.target.closest('.lkp'))return look(S.see?'':'Observer');if(S.pop&&!b){S.pop=null;return render()}if(!b||b.disabled)return;
  if(b.dataset.play)return play(b);
@@ -1312,7 +1313,8 @@ document.addEventListener('submit',e=>{e.preventDefault();
  S.me={name:S.form.nm.trim()||(up?'You':'Jane'),email:S.form.em.trim()||'jane@example.com'};S.form={nm:'',em:''};S.after=null;S.loggedIn=true;const pend=S.pend;S.pend=null;S.vis=vis;go(to);
  const kept=pend&&hasWork();if(kept)pend==='save'?finish():saveDraft();
  toast((up?'Account created':'Welcome back')+(kept?pend==='save'?'. Your work is saved.':'. Your draft is saved.':''))});
-addEventListener('hashchange',()=>{const p=location.hash.slice(1);if(VIEW[p]&&p!==S.page)go(p)});
+addEventListener('pointerdown',()=>document.documentElement.classList.add('ptr'),true);addEventListener('keydown',()=>document.documentElement.classList.remove('ptr'),true);
+addEventListener('hashchange',()=>{const p=unslug(location.hash.slice(1));if(VIEW[p]&&p!==S.page)go(p)});
 
 /* ===== DRAG a row with the mouse: only when something is hidden at the side ===== */
 const ROWS='.chars,.scr,.feed.sl,.kinds';
@@ -1345,7 +1347,7 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)addEventListener('poi
   el.style.transform=`translate(${(x/k).toFixed(2)}px,${(y/k).toFixed(2)}px)`}},{passive:true});
 
 /* ===== START ===== */
-const start=d=>{if(d?.page)Object.assign(S,d);else{const h=location.hash.slice(1);if(VIEW[h])S.page=h}render()};
+const start=d=>{if(d?.page)Object.assign(S,d);else{const h=unslug(location.hash.slice(1));if(VIEW[h])S.page=h}render()};
 const hot=window.claude?.hot;hot?.ready?hot.ready(start):start(hot?.data);
 }
 
