@@ -612,6 +612,8 @@ html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
 #sbar::after{content:'';position:absolute;inset:4px 4px 4px 5px;border-radius:9px;background:rgba(10,10,10,.26);transition:background .2s}
 #sbar:hover::after,#sbar.on::after{background:rgba(10,10,10,.5)}
 @media(max-width:760px),(hover:none){#sbar{display:none}}
+.wk5 .item{position:relative;transition:transform .2s}.wk5 .item:hover{transform:translateY(-4px)}.wk5 .open{border-radius:20px;cursor:pointer}.wk5 .play{z-index:2}
+@media(prefers-reduced-motion:reduce){.wk5 .item,.wk5 .item:hover{transition:none;transform:none}}
 /* Explore wall */
 .w3{display:grid;gap:10px;align-items:start}.w3>div{display:grid;gap:10px;min-width:0}.xbar{margin-bottom:16px}.gx{position:relative;aspect-ratio:var(--r);border-radius:16px;overflow:hidden;container-type:inline-size;background:var(--soft)}.gx .open{border-radius:16px}.gx .md.photo>*{transition:transform .5s}.gx:hover .md.photo>*{transform:scale(1.04)}
 .gx .md.txt{padding:20px 18px 58px;align-content:start}.gx .md.txt p{font-size:clamp(17px,8.2cqi,27px);--lines:7}.gx .md.list{padding:12px 18px 56px}.gx .md.list li{font-size:16px;padding:6px 0}.gx .md.sketch{padding:8px 8px 40px}.gx .hf>b{display:none}.gx .duo .md.txt{padding:18px 14px 58px!important;align-content:start!important}.gx .duo .md.txt p{font-size:clamp(14px,5cqi,20px)!important}.gx .md.voice.voice{padding:12px 12px 60px!important}
@@ -941,7 +943,7 @@ function item(it,mode){const on=S.likes[it.id];
  return `<article class="item"><div class="pic">${media(it)}${it===FEATURED?'<span class="fw">Discovery of the week</span>':''}</div>
  <div class="b"><div><h3>${esc(it.title)}</h3><p class="small">${it.user?at(it)+' · ':''}${it.type}</p></div>
  <div class="row"><span class="tag" style="${CC(it.persp)}">${it.persp}</span>
- ${mode==='explore'?`<button class="like" data-like="${it.id}" ${press(on)} ${it.own?'disabled':''} aria-label="Like ${esc(it.title)}">♥ ${it.likes+(on?1:0)}</button>`:''}</div></div></article>`}
+ ${mode==='explore'?`<button class="like" data-like="${it.id}" ${press(on)} ${it.own?'disabled':''} aria-label="Like ${esc(it.title)}">♥ ${it.likes+(on?1:0)}</button>`:''}</div></div>${openBtn(it)}</article>`}
 /* ===== HOME for somebody new: the idea in one picture, then the three steps ===== */
 const head=(n,c='')=>`<span class="hd5 ${c}" style="${CC(n)}"><img src="${P(n).art}" alt=""></span>`;
 const heroNew=()=>`<section class="hero"><h1>Look at everyday things a different way</h1>
